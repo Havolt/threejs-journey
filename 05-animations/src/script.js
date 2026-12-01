@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import gsap from "gsap";
 
 // Canvas
 const canvas = document.querySelector("canvas.webgl");
@@ -29,24 +30,61 @@ const renderer = new THREE.WebGLRenderer({
 });
 renderer.setSize(sizes.width, sizes.height);
 
-let time = Performance.now();
+// let time = performance.now();
 
-const tick = () => {
+const timer = new THREE.Timer();
+timer.connect(document);
+
+gsap.to(mesh.position, {
+  duration: 1,
+  delay: 1,
+  x: 2,
+  ease: "power2.inOut",
+  repeat: -1,
+  yoyo: true,
+});
+
+// * Three.Timer method
+const tick = (timestamp) => {
   console.log("tick");
 
-  const currentTime = Performance.now();
-  const deltaTime = currentTime - time;
+  timer.update(timestamp);
+  const elapsedTime = timer.getElapsed();
 
-  //   console.log(deltaTime);
+  // mesh.rotation.y = elapsedTime;
 
-  mesh.rotation.y += 0.001 * deltaTime;
+  // mesh.position.x = Math.cos(elapsedTime);
+  // mesh.position.y = Math.sin(elapsedTime);
+  // mesh.position.z = Math.tan(elapsedTime);
 
   renderer.render(scene, camera);
-
-  time = Performance.now();
-
-  //   Call tick again on next frame
-  window.requestAnimationFrame(tick);
 };
 
-tick();
+renderer.setAnimationLoop(tick);
+
+// * Three.Timer method
+// const tick = (timestamp) => {
+//   console.log("tick");
+
+//   // const currentTime = performance.now();
+//   // const deltaTime = currentTime - time;
+//   // time = currentTime;
+
+//   //   console.log(deltaTime);
+
+//   timer.update(timestamp);
+//   const elapsedTime = timer.getElapsed();
+
+//   mesh.rotation.y = elapsedTime;
+
+//   mesh.position.x = Math.cos(elapsedTime);
+//   mesh.position.y = Math.sin(elapsedTime);
+//   // mesh.position.z = Math.tan(elapsedTime);
+
+//   renderer.render(scene, camera);
+
+//   //   Call tick again on next frame
+//   window.requestAnimationFrame(tick);
+// };
+
+// tick();
