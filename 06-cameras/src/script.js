@@ -1,5 +1,9 @@
 import * as THREE from "three";
 
+import { OrbitControls } from "three/examples/jsm/Addons.js";
+
+console.log(OrbitControls);
+
 // Cursor
 const cursor = { x: 0, y: 0 };
 window.addEventListener("mousemove", (event) => {
@@ -53,6 +57,10 @@ console.log(camera.position.length());
 camera.lookAt(mesh.position);
 scene.add(camera);
 
+// Controls
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+
 // Renderer
 const renderer = new THREE.WebGLRenderer({
   canvas: canvas,
@@ -70,11 +78,18 @@ const tick = () => {
   //   mesh.rotation.y = elapsedTime;
 
   // Update camera
-  camera.position.x = cursor.x * 3;
-  camera.position.y = cursor.y * 3;
-  camera.lookAt(mesh.position);
+  // camera.position.x = cursor.x * 3;
+  // camera.position.y = cursor.y * 3;
+  // camera.lookAt(mesh.position);
   //   camera.rotation.y = cursor.x;
   //   camera.rotation.x = cursor.y;
+  // * Angle based movement (sin, cos)
+  // camera.position.x = Math.sin(cursor.x * Math.PI * 2) * 3;
+  // camera.position.z = Math.cos(cursor.x * Math.PI * 2) * 3;
+  // camera.position.y = cursor.y * 5;
+  // camera.lookAt(mesh.position);
+
+  controls.update();
 
   // Render
   renderer.render(scene, camera);
