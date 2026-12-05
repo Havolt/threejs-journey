@@ -35,6 +35,19 @@ window.addEventListener("resize", () => {
   camera.aspect = sizes.width / sizes.height;
   camera.updateProjectionMatrix();
   renderer.setSize(sizes.width, sizes.height);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+});
+
+window.addEventListener("dblclick", () => {
+  console.log("dbl");
+
+  if (!document.fullscreenElement) {
+    console.log("go full");
+    canvas.requestFullscreen();
+  } else {
+    console.log("leave full");
+    document.exitFullscreen();
+  }
 });
 
 /**
@@ -61,6 +74,7 @@ const renderer = new THREE.WebGLRenderer({
   canvas: canvas,
 });
 renderer.setSize(sizes.width, sizes.height);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
 /**
  * Animate
