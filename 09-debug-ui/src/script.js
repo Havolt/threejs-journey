@@ -6,7 +6,21 @@ import GUI from "lil-gui";
 /**
  * Debug
  */
-const gui = new GUI();
+const gui = new GUI({
+  width: 300,
+  title: "Jolly Debug UI",
+  closeFolders: false,
+});
+// gui.close();
+// gui.hide();
+
+window.addEventListener("keypress", (event) => {
+  if (event.key === "h") {
+    console.log("h");
+    gui.show(gui._hidden);
+  }
+});
+
 const debugObject = {};
 
 /**
@@ -23,23 +37,52 @@ const scene = new THREE.Scene();
  */
 debugObject.color = "#2397af";
 
-const geometry = new THREE.BoxGeometry(1, 1, 1, 2, 2, 2);
-const material = new THREE.MeshBasicMaterial({ color: debugObject.color });
+let geometry = new THREE.BoxGeometry(1, 1, 1, 2, 2, 2);
+const material = new THREE.MeshBasicMaterial({
+  color: debugObject.color,
+  wireframe: true,
+});
 const mesh = new THREE.Mesh(geometry, material);
 scene.add(mesh);
+
+const cubeTweaks = gui.addFolder("Awesome cube");
+// cubeTweaks.close();
 
 debugObject.spin = () => {
   console.log("hey");
   gsap.to(mesh.rotation, { duration: 1, y: mesh.rotation.y + Math.PI * 2 });
 };
 
-gui.add(mesh.position, "y").min(-3).max(3).step(0.1).name("Elevation");
-gui.add(mesh, "visible");
-gui.add(material, "wireframe");
-gui.addColor(debugObject, "color").onChange(() => {
+cubeTweaks.add(mesh.position, "y").min(-3).max(3).step(0.1).name("Elevation");
+cubeTweaks.add(mesh, "visible");
+cubeTweaks.add(material, "wireframe");
+cubeTweaks.addColor(debugObject, "color").onChange(() => {
   material.color.set(debugObject.color);
 });
-gui.add(debugObject, "spin");
+cubeTweaks.add(debugObject, "spin");
+
+debugObject.subDivision = 2;
+cubeTweaks
+  .add(debugObject, "subDivision")
+  .min(1)
+  .max(20)
+  .step(1)
+  .onFinishChange((value) => {
+    console.log(value);
+    mesh.geometry.dispose();
+    mesh.geometry = new THREE.BoxGeometry(
+      1,
+      1,
+      1,
+      debugObject.subDivision,
+      debugObject.subDivision,
+      debugObject.subDivision,
+    );
+    // const meshy = new THREE.Mesh(geometry, material);
+    // scene.add(meshy);
+    // renderer.render();
+    renderer.render(scene, camera);
+  });
 
 /**
  * Sizes
