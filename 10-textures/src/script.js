@@ -56,9 +56,9 @@ colorTexture.colorSpace = THREE.SRGBColorSpace;
 // colorTexture.offset.x = 0.5;
 // colorTexture.offset.y = 0.5;
 
-colorTexture.rotation = Math.PI * 0.25;
-colorTexture.center.x = 0.5;
-colorTexture.center.y = 0.5;
+// colorTexture.rotation = Math.PI * 0.25;
+// colorTexture.center.x = 0.5;
+// colorTexture.center.y = 0.5;
 
 // const alphaTexture = textureLoader.load("/textures/door/alpha.jpg");
 // const heightTexture = textureLoader.load("/textures/door/height.jpg");
@@ -68,6 +68,19 @@ colorTexture.center.y = 0.5;
 // );
 // const metalnessTexture = textureLoader.load("/textures/door/metalness.jpg");
 // const roughnessTexture = textureLoader.load("/textures/door/roughness.jpg");
+const checkerTexture = textureLoader.load(
+  "/textures/checkerboard-1024x1024.png",
+);
+const checkerSmallTexture = textureLoader.load(
+  "/textures/checkerboard-8x8.png",
+);
+const minecraftTexture = textureLoader.load("textures/minecraft.png");
+
+const liveTexture = minecraftTexture;
+// liveTexture.minFilter = THREE.NearestFilter;
+liveTexture.magFilter = THREE.NearestFilter;
+liveTexture.colorSpace = THREE.SRGBColorSpace;
+liveTexture.generateMipmaps = false; // When using NearestFilter in minFilter to save texture size
 
 /**
  * Base
@@ -81,8 +94,9 @@ const scene = new THREE.Scene();
 /**
  * Object
  */
+
 const geometry = new THREE.BoxGeometry(1, 1, 1);
-const material = new THREE.MeshBasicMaterial({ map: colorTexture });
+const material = new THREE.MeshBasicMaterial({ map: liveTexture });
 const mesh = new THREE.Mesh(geometry, material);
 scene.add(mesh);
 console.log(geometry.attributes);
