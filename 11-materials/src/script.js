@@ -42,6 +42,14 @@ const gradientTexture = loadTexure("/textures/gradients/3.jpg");
 doorColorTexture.colorSpace = THREE.SRGBColorSpace;
 matcapTexture.colorSpace = THREE.SRGBColorSpace;
 
+// Lights
+const ambientLight = new THREE.AmbientLight("#fff", 1);
+scene.add(ambientLight);
+
+const pointLight = new THREE.PointLight("#fff", 30);
+pointLight.position.set(2, 3, 4);
+scene.add(pointLight);
+
 /**
  * Sizes
  */
@@ -88,14 +96,46 @@ const sphereGeometry = new THREE.SphereGeometry(1);
 const planeGeometry = new THREE.PlaneGeometry(2, 2);
 const torusGeometry = new THREE.TorusGeometry(1);
 
-const basicMaterial = new THREE.MeshBasicMaterial({
-  //   color: "#118844",
-  map: doorColorTexture,
-});
+// Materials
+// * MeshBasicMaterial
+const basicMaterial = new THREE.MeshBasicMaterial();
+basicMaterial.map = doorColorTexture;
+basicMaterial.color = new THREE.Color("#04e");
+basicMaterial.wireframe = true;
+basicMaterial.transparent = true;
+basicMaterial.opacity = 0.5;
+basicMaterial.alphaMap = doorAlphaTexture;
+basicMaterial.side = THREE.DoubleSide;
 
-const sphere = new THREE.Mesh(sphereGeometry, basicMaterial);
-const plane = new THREE.Mesh(planeGeometry, basicMaterial);
-const torus = new THREE.Mesh(torusGeometry, basicMaterial);
+// * MeshNormalMaterial
+const normalMaterial = new THREE.MeshNormalMaterial();
+normalMaterial.map = doorNormalTexture;
+
+// MeshMatcapMaterial
+const matcapMaterial = new THREE.MeshMatcapMaterial();
+matcapMaterial.matcap = matcapTexture;
+
+// MeshDepthMaterial
+const meshDepthMaterial = new THREE.MeshDepthMaterial();
+
+// MeshLambertMaterial
+const meshLambertMaterial = new THREE.MeshLambertMaterial();
+
+// MeshPhongMaterial
+const meshPhongMaterial = new THREE.MeshPhongMaterial();
+meshPhongMaterial.shininess = 100;
+meshPhongMaterial.specular = new THREE.Color("#2277dd");
+
+// MeshToonMaterial
+const meshToonMaterial = new THREE.MeshToonMaterial();
+
+// basicMaterial | normalMaterial | matcapMaterial | meshDepthMaterial |
+// meshLambertMaterial | meshPhongMaterial | meshToonMaterial
+const liveMaterial = meshToonMaterial;
+
+const sphere = new THREE.Mesh(sphereGeometry, liveMaterial);
+const plane = new THREE.Mesh(planeGeometry, liveMaterial);
+const torus = new THREE.Mesh(torusGeometry, liveMaterial);
 
 sphere.position.set(-4, 0, 0);
 plane.position.set(0, 0, 0);
