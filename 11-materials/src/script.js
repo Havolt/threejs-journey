@@ -1,5 +1,12 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import GUI from "lil-gui";
+import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
+
+/**
+ * GUI
+ */
+const gui = new GUI();
 
 /**
  * Base
@@ -43,12 +50,22 @@ doorColorTexture.colorSpace = THREE.SRGBColorSpace;
 matcapTexture.colorSpace = THREE.SRGBColorSpace;
 
 // Lights
-const ambientLight = new THREE.AmbientLight("#fff", 1);
-scene.add(ambientLight);
+// const ambientLight = new THREE.AmbientLight("#fff", 1);
+// scene.add(ambientLight);
 
-const pointLight = new THREE.PointLight("#fff", 30);
-pointLight.position.set(2, 3, 4);
-scene.add(pointLight);
+// const pointLight = new THREE.PointLight("#fff", 30);
+// pointLight.position.set(2, 3, 4);
+// scene.add(pointLight);
+
+// Environment Map
+const hdrLoader = new HDRLoader();
+hdrLoader.load("./textures/environmentMap/2k.hdr", (environmentMap) => {
+  console.log(environmentMap);
+  environmentMap.mapping = THREE.EquirectangularReflectionMapping;
+
+  scene.background = environmentMap;
+  scene.environment = environmentMap;
+});
 
 /**
  * Sizes
@@ -92,9 +109,9 @@ const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 
 // Objects
-const sphereGeometry = new THREE.SphereGeometry(1);
-const planeGeometry = new THREE.PlaneGeometry(2, 2);
-const torusGeometry = new THREE.TorusGeometry(1);
+const sphereGeometry = new THREE.SphereGeometry(0.5, 64, 64);
+const planeGeometry = new THREE.PlaneGeometry(1, 1, 100, 100);
+const torusGeometry = new THREE.TorusGeometry(0.3, 0.2, 64, 128);
 
 // Materials
 // * MeshBasicMaterial
@@ -128,10 +145,27 @@ meshPhongMaterial.specular = new THREE.Color("#2277dd");
 
 // MeshToonMaterial
 const meshToonMaterial = new THREE.MeshToonMaterial();
+gradientTexture.minFilter = THREE.NearestFilter;
+gradientTexture.magFilter = THREE.NearestFilter;
+gradientTexture.generateMipmaps = false;
+meshToonMaterial.gradientMap = gradientTexture;
+
+// MeshStandardMaterial
+const meshStandardMaterial = new THREE.MeshStandardMaterial();
+meshStandardMaterial.metalness = 0.7;
+meshStandardMaterial.roughness = 0.2;
+meshStandardMaterial.map = doorColorTexture;
+meshStandardMaterial.aoMap = doorambientOcclusionTexture;
+meshStandardMaterial.aoMapIntensity = 1;
+meshStandardMaterial.displacementMap = doorHeightTexture;
+meshStandardMaterial.displacementScale = 0.1;
+
+gui.add(meshStandardMaterial, "metalness").min(0).max(1).step(0.0001);
+gui.add(meshStandardMaterial, "roughness").min(0).max(1).step(0.0001);
 
 // basicMaterial | normalMaterial | matcapMaterial | meshDepthMaterial |
-// meshLambertMaterial | meshPhongMaterial | meshToonMaterial
-const liveMaterial = meshToonMaterial;
+// meshLambertMaterial | meshPhongMaterial | meshToonMaterial | meshStandardMaterial
+const liveMaterial = meshStandardMaterial;
 
 const sphere = new THREE.Mesh(sphereGeometry, liveMaterial);
 const plane = new THREE.Mesh(planeGeometry, liveMaterial);
