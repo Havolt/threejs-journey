@@ -152,20 +152,89 @@ meshToonMaterial.gradientMap = gradientTexture;
 
 // MeshStandardMaterial
 const meshStandardMaterial = new THREE.MeshStandardMaterial();
-meshStandardMaterial.metalness = 0.7;
-meshStandardMaterial.roughness = 0.2;
+meshStandardMaterial.metalness = 1;
+meshStandardMaterial.roughness = 1;
 meshStandardMaterial.map = doorColorTexture;
 meshStandardMaterial.aoMap = doorambientOcclusionTexture;
 meshStandardMaterial.aoMapIntensity = 1;
 meshStandardMaterial.displacementMap = doorHeightTexture;
 meshStandardMaterial.displacementScale = 0.1;
+meshStandardMaterial.metallnessMap = doorMetalnessTexture;
+meshStandardMaterial.roughnessMap = doorRoughnessTexture;
+meshStandardMaterial.normalMap = doorNormalTexture;
+meshStandardMaterial.normalScale.set(0.1, 0.1);
+meshStandardMaterial.transparent = true;
+meshStandardMaterial.alphaMap = doorAlphaTexture;
 
 gui.add(meshStandardMaterial, "metalness").min(0).max(1).step(0.0001);
 gui.add(meshStandardMaterial, "roughness").min(0).max(1).step(0.0001);
 
-// basicMaterial | normalMaterial | matcapMaterial | meshDepthMaterial |
-// meshLambertMaterial | meshPhongMaterial | meshToonMaterial | meshStandardMaterial
-const liveMaterial = meshStandardMaterial;
+// MeshPhysicalMaterial
+const meshPhysicalMaterial = new THREE.MeshPhysicalMaterial();
+meshPhysicalMaterial.metalness = 1;
+meshPhysicalMaterial.roughness = 1;
+meshPhysicalMaterial.map = doorColorTexture;
+meshPhysicalMaterial.aoMap = doorambientOcclusionTexture;
+meshPhysicalMaterial.aoMapIntensity = 1;
+meshPhysicalMaterial.displacementMap = doorHeightTexture;
+meshPhysicalMaterial.displacementScale = 0.1;
+meshPhysicalMaterial.metallnessMap = doorMetalnessTexture;
+meshPhysicalMaterial.roughnessMap = doorRoughnessTexture;
+meshPhysicalMaterial.normalMap = doorNormalTexture;
+meshPhysicalMaterial.normalScale.set(0.1, 0.1);
+meshPhysicalMaterial.transparent = true;
+meshPhysicalMaterial.alphaMap = doorAlphaTexture;
+
+gui.add(meshPhysicalMaterial, "metalness").min(0).max(1).step(0.0001);
+gui.add(meshPhysicalMaterial, "roughness").min(0).max(1).step(0.0001);
+
+// Clearcoat
+meshPhysicalMaterial.clearcoat = 1;
+meshPhysicalMaterial.clearcoatRoughness = 0;
+
+gui.add(meshPhysicalMaterial, "clearcoat").min(0).max(1).step(0.0001);
+gui.add(meshPhysicalMaterial, "clearcoatRoughness").min(0).max(1).step(0.0001);
+
+meshPhysicalMaterial.sheen = 1;
+meshPhysicalMaterial.sheenRoughness = 0.25;
+meshPhysicalMaterial.sheenColor.set(1, 1, 1);
+
+gui.add(meshPhysicalMaterial, "sheen").min(0).max(1).step(0.0001);
+gui.add(meshPhysicalMaterial, "sheenRoughness").min(0).max(1).step(0.0001);
+gui.add(meshPhysicalMaterial, "sheenColor");
+
+// Iridescence
+meshPhysicalMaterial.iridescence = 1;
+meshPhysicalMaterial.iridescenceIOR = 1;
+meshPhysicalMaterial.iridescenceThicknessMinimum = 100;
+meshPhysicalMaterial.iridescenceThicknessMaximum = 800;
+
+gui.add(meshPhysicalMaterial, "iridescence").min(0).max(1).step(0.0001);
+gui.add(meshPhysicalMaterial, "iridescenceIOR").min(1).max(2.333).step(0.0001);
+gui
+  .add(meshPhysicalMaterial, "iridescenceThicknessMinimum")
+  .min(1)
+  .max(1000)
+  .step(1);
+gui
+  .add(meshPhysicalMaterial, "iridescenceThicknessMaximum")
+  .min(1)
+  .max(1000)
+  .step(1);
+
+// Transmission
+meshPhysicalMaterial.transmission = 1;
+meshPhysicalMaterial.ior = 1.5; // Index of refraction
+meshPhysicalMaterial.transmission = 0.5;
+
+gui.add(meshPhysicalMaterial, "transmission").min(0).max(1).step(0.0001);
+gui.add(meshPhysicalMaterial, "ior").min(1).max(2.333).step(0.0001);
+gui.add(meshPhysicalMaterial, "thickness").min(0).max(1).step(0.0001);
+
+// basicMaterial | normalMaterial | matcapMaterial |
+// meshDepthMaterial | meshLambertMaterial | meshPhongMaterial
+// | meshToonMaterial | meshStandardMaterial | meshPhysicalMaterial
+const liveMaterial = meshPhysicalMaterial;
 
 const sphere = new THREE.Mesh(sphereGeometry, liveMaterial);
 const plane = new THREE.Mesh(planeGeometry, liveMaterial);
