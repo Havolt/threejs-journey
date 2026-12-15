@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { FontLoader } from "three/addons/loaders/FontLoader.js";
+import { TextGeometry } from "three/examples/jsm/Addons.js";
 import GUI from "lil-gui";
 
 /**
@@ -15,6 +16,10 @@ const canvas = document.querySelector("canvas.webgl");
 // Scene
 const scene = new THREE.Scene();
 
+// Axes Helper
+const axesHelper = new THREE.AxesHelper();
+scene.add(axesHelper);
+
 /**
  * Textures
  */
@@ -23,8 +28,26 @@ const textureLoader = new THREE.TextureLoader();
 // Font loader
 const fontLoader = new FontLoader();
 
-fontLoader.load("/fonts/helvetiker_regular.typeface.json", () => {
-  console.log("font loaded");
+fontLoader.load("/fonts/helvetiker_regular.typeface.json", (font) => {
+  console.log(font);
+  const textGeometry = new TextGeometry("Hello Ava", {
+    font,
+    size: 0.5,
+    depth: 0.2,
+    curveSegments: 5,
+    bevelEnabled: true,
+    bevelThickness: 0.03,
+    bevelSize: 0.02,
+    bevelOffset: 0,
+    bevelSegments: 4,
+  });
+  textGeometry.computeBoundingBox();
+  console.log(textGeometry.boundingBox);
+
+  const textMaterial = new THREE.MeshBasicMaterial();
+  textMaterial.wireframe = true;
+  const text = new THREE.Mesh(textGeometry, textMaterial);
+  scene.add(text);
 });
 
 /**
@@ -35,7 +58,7 @@ const cube = new THREE.Mesh(
   new THREE.MeshBasicMaterial(),
 );
 
-scene.add(cube);
+// scene.add(cube);
 
 /**
  * Sizes
