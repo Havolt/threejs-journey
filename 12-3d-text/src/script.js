@@ -17,18 +17,24 @@ const canvas = document.querySelector("canvas.webgl");
 const scene = new THREE.Scene();
 
 // Axes Helper
-const axesHelper = new THREE.AxesHelper();
-scene.add(axesHelper);
+// const axesHelper = new THREE.AxesHelper();
+// scene.add(axesHelper);
 
 /**
  * Textures
  */
 const textureLoader = new THREE.TextureLoader();
 
+const matcapTexture = textureLoader.load("/textures/matcaps/5.png");
+matcapTexture.colorSpace = THREE.SRGBColorSpace;
+console.log(matcapTexture);
+
 // Font loader
 const fontLoader = new FontLoader();
 
 fontLoader.load("/fonts/helvetiker_regular.typeface.json", (font) => {
+  const BEVEL_THICKNESS = 0.03;
+  const BEVEL_SIZE = 0.02;
   console.log(font);
   const textGeometry = new TextGeometry("Hello Ava", {
     font,
@@ -36,18 +42,47 @@ fontLoader.load("/fonts/helvetiker_regular.typeface.json", (font) => {
     depth: 0.2,
     curveSegments: 5,
     bevelEnabled: true,
-    bevelThickness: 0.03,
-    bevelSize: 0.02,
+    bevelThickness: BEVEL_THICKNESS,
+    bevelSize: BEVEL_SIZE,
     bevelOffset: 0,
     bevelSegments: 4,
   });
   textGeometry.computeBoundingBox();
+  // textGeometry.translate(
+  //   (-textGeometry.boundingBox.max.x - BEVEL_SIZE) * 0.5,
+  //   (-textGeometry.boundingBox.max.y - BEVEL_SIZE) * 0.5,
+  //   (-textGeometry.boundingBox.max.z - BEVEL_THICKNESS) * 0.5,
+  // );
+
+  textGeometry.center();
   console.log(textGeometry.boundingBox);
 
-  const textMaterial = new THREE.MeshBasicMaterial();
-  textMaterial.wireframe = true;
+  const textMaterial = new THREE.MeshMatcapMaterial();
+  textMaterial.matcap = matcapTexture;
+  // textMaterial.wireframe = true;
   const text = new THREE.Mesh(textGeometry, textMaterial);
   scene.add(text);
+
+  const donutGeometry = new THREE.TorusGeometry(0.3, 0.2, 20, 45);
+  const donutMaterial = new THREE.MeshMatcapMaterial();
+  donutMaterial.matcap = matcapTexture;
+
+  console.time("donut");
+
+  for (let i = 0; i < 1000; i++) {
+    const donut = new THREE.Mesh(donutGeometry, donutMaterial);
+    donut.position.x = (Math.random() - 0.5) * 10;
+    donut.position.y = (Math.random() - 0.5) * 10;
+    donut.position.z = (Math.random() - 0.5) * 10;
+    donut.rotation.x = Math.PI * Math.random();
+    donut.rotation.y = Math.PI * Math.random();
+
+    const scale = Math.random();
+    donut.scale.set(scale, scale, scale);
+    scene.add(donut);
+  }
+
+  console.timeEnd("donut");
 });
 
 /**
