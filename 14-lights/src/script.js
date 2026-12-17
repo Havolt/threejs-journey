@@ -28,6 +28,10 @@ directionalLight.position.set(1, 0.25, 0);
 scene.add(directionalLight);
 gui.add(directionalLight, "intensity").min(0).max(4).step(0.01);
 
+const hemisphereLight = new THREE.HemisphereLight(0xdd3355, 0x5533dd, 0.9);
+scene.add(hemisphereLight);
+gui.add(hemisphereLight, "intensity").min(0).max(4).step(0.01);
+
 /**
  * Objects
  */
