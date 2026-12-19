@@ -1,136 +1,153 @@
-import * as THREE from 'three'
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import GUI from 'lil-gui'
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import GUI from "lil-gui";
 
 /**
  * Base
  */
 // Debug
-const gui = new GUI()
+const gui = new GUI();
 
 // Canvas
-const canvas = document.querySelector('canvas.webgl')
+const canvas = document.querySelector("canvas.webgl");
 
 // Scene
-const scene = new THREE.Scene()
+const scene = new THREE.Scene();
 
 /**
  * Lights
  */
 // Ambient light
-const ambientLight = new THREE.AmbientLight(0xffffff, 0.5)
-scene.add(ambientLight)
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+scene.add(ambientLight);
 
-const ambientLightFolder = gui.addFolder('Ambient light')
-ambientLightFolder.add(ambientLight, 'intensity').min(0).max(3).step(0.001)
+const ambientLightFolder = gui.addFolder("Ambient light");
+ambientLightFolder.add(ambientLight, "intensity").min(0).max(3).step(0.001);
 
 // Directional light
-const directionalLight = new THREE.DirectionalLight(0xffffff, 1.5)
-directionalLight.position.set(2, 2, - 1)
-scene.add(directionalLight)
+const directionalLight = new THREE.DirectionalLight(0xffffff, 1.5);
+directionalLight.castShadow = true;
+directionalLight.position.set(2, 2, -1);
+scene.add(directionalLight);
 
-const directionalLightFolder = gui.addFolder('Directional light')
-directionalLightFolder.add(directionalLight, 'intensity').min(0).max(3).step(0.001)
-directionalLightFolder.add(directionalLight.position, 'x').min(- 5).max(5).step(0.001)
-directionalLightFolder.add(directionalLight.position, 'y').min(- 5).max(5).step(0.001)
-directionalLightFolder.add(directionalLight.position, 'z').min(- 5).max(5).step(0.001)
+const directionalLightFolder = gui.addFolder("Directional light");
+directionalLightFolder
+  .add(directionalLight, "intensity")
+  .min(0)
+  .max(3)
+  .step(0.001);
+directionalLightFolder
+  .add(directionalLight.position, "x")
+  .min(-5)
+  .max(5)
+  .step(0.001);
+directionalLightFolder
+  .add(directionalLight.position, "y")
+  .min(-5)
+  .max(5)
+  .step(0.001);
+directionalLightFolder
+  .add(directionalLight.position, "z")
+  .min(-5)
+  .max(5)
+  .step(0.001);
 
 /**
  * Materials
  */
-const material = new THREE.MeshStandardMaterial()
-material.roughness = 0.7
+const material = new THREE.MeshStandardMaterial();
+material.roughness = 0.7;
 
-const materialFolder = gui.addFolder('Material')
-materialFolder.add(material, 'metalness').min(0).max(1).step(0.001)
-materialFolder.add(material, 'roughness').min(0).max(1).step(0.001)
+const materialFolder = gui.addFolder("Material");
+materialFolder.add(material, "metalness").min(0).max(1).step(0.001);
+materialFolder.add(material, "roughness").min(0).max(1).step(0.001);
 
 /**
  * Objects
  */
-const sphere = new THREE.Mesh(
-    new THREE.SphereGeometry(0.5, 32, 32),
-    material
-)
+const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 32), material);
+sphere.castShadow = true;
 
-const plane = new THREE.Mesh(
-    new THREE.PlaneGeometry(5, 5),
-    material
-)
-plane.rotation.x = - Math.PI * 0.5
-plane.position.y = - 0.5
+const plane = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), material);
+plane.rotation.x = -Math.PI * 0.5;
+plane.position.y = -0.5;
+plane.receiveShadow = true;
 
-scene.add(sphere, plane)
+scene.add(sphere, plane);
 
-const sphereFolder = gui.addFolder('Sphere')
-sphereFolder.add(sphere.position, 'x').min(- 2).max(2).step(0.001)
-sphereFolder.add(sphere.position, 'y').min(- 2).max(2).step(0.001)
-sphereFolder.add(sphere.position, 'z').min(- 2).max(2).step(0.001)
+const sphereFolder = gui.addFolder("Sphere");
+sphereFolder.add(sphere.position, "x").min(-2).max(2).step(0.001);
+sphereFolder.add(sphere.position, "y").min(-2).max(2).step(0.001);
+sphereFolder.add(sphere.position, "z").min(-2).max(2).step(0.001);
 
 /**
  * Sizes
  */
 const sizes = {
-    width: window.innerWidth,
-    height: window.innerHeight
-}
+  width: window.innerWidth,
+  height: window.innerHeight,
+};
 
-window.addEventListener('resize', () =>
-{
-    // Update sizes
-    sizes.width = window.innerWidth
-    sizes.height = window.innerHeight
+window.addEventListener("resize", () => {
+  // Update sizes
+  sizes.width = window.innerWidth;
+  sizes.height = window.innerHeight;
 
-    // Update camera
-    camera.aspect = sizes.width / sizes.height
-    camera.updateProjectionMatrix()
+  // Update camera
+  camera.aspect = sizes.width / sizes.height;
+  camera.updateProjectionMatrix();
 
-    // Update renderer
-    renderer.setSize(sizes.width, sizes.height)
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
-})
+  // Update renderer
+  renderer.setSize(sizes.width, sizes.height);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+});
 
 /**
  * Camera
  */
 // Base camera
-const camera = new THREE.PerspectiveCamera(75, sizes.width / sizes.height, 0.1, 100)
-camera.position.x = 1
-camera.position.y = 1
-camera.position.z = 2
-scene.add(camera)
+const camera = new THREE.PerspectiveCamera(
+  75,
+  sizes.width / sizes.height,
+  0.1,
+  100,
+);
+camera.position.x = 1;
+camera.position.y = 1;
+camera.position.z = 2;
+scene.add(camera);
 
 // Controls
-const controls = new OrbitControls(camera, canvas)
-controls.enableDamping = true
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
 
 /**
  * Renderer
  */
 const renderer = new THREE.WebGLRenderer({
-    canvas: canvas
-})
-renderer.setSize(sizes.width, sizes.height)
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
+  canvas: canvas,
+});
+renderer.shadowMap.enabled = true;
+renderer.setSize(sizes.width, sizes.height);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
 /**
  * Animate
  */
-const timer = new THREE.Timer()
+const timer = new THREE.Timer();
 
-const tick = () =>
-{
-    timer.update()
-    const elapsedTime = timer.getElapsed()
+const tick = () => {
+  timer.update();
+  const elapsedTime = timer.getElapsed();
 
-    // Update controls
-    controls.update()
+  // Update controls
+  controls.update();
 
-    // Render
-    renderer.render(scene, camera)
+  // Render
+  renderer.render(scene, camera);
 
-    // Call tick again on the next frame
-    window.requestAnimationFrame(tick)
-}
+  // Call tick again on the next frame
+  window.requestAnimationFrame(tick);
+};
 
-tick()
+tick();
