@@ -14,6 +14,12 @@ const canvas = document.querySelector("canvas.webgl");
 // Scene
 const scene = new THREE.Scene();
 
+// Textures
+const textureLoader = new THREE.TextureLoader();
+const bakedShadow = textureLoader.load("/textures/bakedShadow.jpg");
+bakedShadow.colorSpace = THREE.SRGBColorSpace;
+bakedShadow.flipY = false;
+
 /**
  * Lights
  */
@@ -27,8 +33,28 @@ ambientLightFolder.add(ambientLight, "intensity").min(0).max(3).step(0.001);
 // Directional light
 const directionalLight = new THREE.DirectionalLight(0xffffff, 1.5);
 directionalLight.castShadow = true;
+// console.log(directionalLight.shadow.mapSize.width);
+// console.log(directionalLight.shadow.mapSize.height);
+directionalLight.shadow.mapSize.width = 1024;
+directionalLight.shadow.mapSize.height = 1024;
+directionalLight.shadow.camera.near = 1;
+directionalLight.shadow.camera.far = 6;
+directionalLight.shadow.camera.top = 2;
+directionalLight.shadow.camera.bottom = -2;
+directionalLight.shadow.camera.left = -2;
+directionalLight.shadow.camera.right = 2;
+directionalLight.shadow.radius = 10;
+// directionalLight.shadow.blurSamples = 8;
+directionalLight.shadow.intensity = 1;
+directionalLight.shadow.normalBias = 0.05;
 directionalLight.position.set(2, 2, -1);
 scene.add(directionalLight);
+
+// Directional Light Camera Helper
+const directionalLightCameraHelper = new THREE.CameraHelper(
+  directionalLight.shadow.camera,
+);
+scene.add(directionalLightCameraHelper);
 
 const directionalLightFolder = gui.addFolder("Directional light");
 directionalLightFolder
@@ -51,6 +77,17 @@ directionalLightFolder
   .min(-5)
   .max(5)
   .step(0.001);
+// Shadow map
+directionalLightFolder
+  .add(directionalLight.shadow, "bias")
+  .min(-0.05)
+  .max(0.05)
+  .step(0.0001);
+directionalLightFolder
+  .add(directionalLight.shadow, "normalBias")
+  .min(0)
+  .max(0.1)
+  .step(0.0001);
 
 /**
  * Materials
@@ -67,8 +104,15 @@ materialFolder.add(material, "roughness").min(0).max(1).step(0.001);
  */
 const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 32), material);
 sphere.castShadow = true;
+sphere.receiveShadow = true;
+sphere.material.shadowSide = THREE.FrontSide;
 
-const plane = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), material);
+const plane = new THREE.Mesh(
+  new THREE.PlaneGeometry(5, 5),
+  new THREE.MeshBasicMaterial({
+    map: bakedShadow,
+  }),
+);
 plane.rotation.x = -Math.PI * 0.5;
 plane.position.y = -0.5;
 plane.receiveShadow = true;
@@ -127,7 +171,10 @@ controls.enableDamping = true;
 const renderer = new THREE.WebGLRenderer({
   canvas: canvas,
 });
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = false;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.needsUpdate = true;
 renderer.setSize(sizes.width, sizes.height);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
