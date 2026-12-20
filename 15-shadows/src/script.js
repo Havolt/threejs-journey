@@ -20,6 +20,8 @@ const bakedShadow = textureLoader.load("/textures/bakedShadow.jpg");
 bakedShadow.colorSpace = THREE.SRGBColorSpace;
 bakedShadow.flipY = false;
 
+const simpleShadow = textureLoader.load("/textures/simpleShadow.jpg");
+
 /**
  * Lights
  */
@@ -109,15 +111,28 @@ sphere.material.shadowSide = THREE.FrontSide;
 
 const plane = new THREE.Mesh(
   new THREE.PlaneGeometry(5, 5),
-  new THREE.MeshBasicMaterial({
-    map: bakedShadow,
-  }),
+  material,
+  // new THREE.MeshBasicMaterial({
+  //   map: bakedShadow,
+  // }),
 );
 plane.rotation.x = -Math.PI * 0.5;
 plane.position.y = -0.5;
 plane.receiveShadow = true;
 
-scene.add(sphere, plane);
+const sphereShadow = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.5, 1.5),
+  new THREE.MeshBasicMaterial({
+    color: 0x000000,
+    transparent: true,
+    alphaMap: simpleShadow,
+  }),
+);
+
+sphereShadow.rotation.x = -Math.PI * 0.5;
+sphereShadow.position.y = plane.position.y + 0.01;
+
+scene.add(sphere, sphereShadow, plane);
 
 const sphereFolder = gui.addFolder("Sphere");
 sphereFolder.add(sphere.position, "x").min(-2).max(2).step(0.001);
@@ -186,6 +201,15 @@ const timer = new THREE.Timer();
 const tick = () => {
   timer.update();
   const elapsedTime = timer.getElapsed();
+
+  // Update sphere position
+  sphere.position.x = Math.cos(elapsedTime) * 1.5;
+  sphere.position.z = Math.sin(elapsedTime) * 1.5;
+  sphere.position.y = Math.abs(Math.sin(elapsedTime) * 3);
+
+  sphereShadow.position.x = sphere.position.x;
+  sphereShadow.position.z = sphere.position.z;
+  sphereShadow.material.opacity = (1 - sphere.position.y) * 0.3;
 
   // Update controls
   controls.update();
