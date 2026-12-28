@@ -58,7 +58,7 @@ floorColorTexture.colorSpace = THREE.SRGBColorSpace;
 // Floor
 
 const floor = new THREE.Mesh(
-  new THREE.PlaneGeometry(20, 20),
+  new THREE.PlaneGeometry(20, 20, 100, 100),
   new THREE.MeshStandardMaterial({
     alphaMap: floorAlphaTexture,
     transparent: true,
@@ -68,8 +68,16 @@ const floor = new THREE.Mesh(
     metalnessMap: floorARMTexture,
     normalMap: floorNormalTexture,
     displacementMap: floorDisplacementTexture,
+    displacementScale: 0.3,
+    displacementBias: -0.2,
   }),
 );
+
+// prettier-ignore
+gui.add(floor.material, "displacementScale").min(0).max(1).step(0.001).name("floor displace scale");
+
+// prettier-ignore
+gui.add(floor.material, "displacementBias").min(-1).max(1).step(0.001).name("floor displace bias");
 
 floor.rotation.x = Math.PI * 1.5;
 scene.add(floor);
