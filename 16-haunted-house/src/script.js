@@ -34,6 +34,17 @@ const floorDisplacementTexture = textureLoader.load(
   "./floor/coast_sand_rocks_02_1k/coast_sand_rocks_02_disp_1k.jpg ",
 );
 
+// Walls
+const wallColorTexture = textureLoader.load(
+  "./floor/castle_brick_broken_06_1k/castle_brick_broken_06_arm_1k.jpg",
+);
+const wallARMTexture = textureLoader.load(
+  "./floor/castle_brick_broken_06_1k/castle_brick_broken_06_diff_1k.jpg",
+);
+const wallNormalTexture = textureLoader.load(
+  "./floor/castle_brick_broken_06_1k/castle_brick_broken_06_nor_gl_1k.jpg",
+);
+
 floorColorTexture.repeat.set(8, 8);
 floorARMTexture.repeat.set(8, 8);
 floorNormalTexture.repeat.set(8, 8);
